@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-event-search-ui
+  labels:
+    app: audit-event-search-ui
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: audit-event-search-ui
+  template:
+    metadata:
+      labels:
+        app: audit-event-search-ui
+    spec:
+      containers:
+        - name: audit-event-search-ui
+          image: ehollmon/audit-event-search-ui:1.0
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_AUDIT_EVENT_API
+              value: "http://audit-event-api-service:3001"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit-event-search-ui-service
+  labels:
+    app: audit-event-search-ui
+spec:
+  type: NodePort        # for local testing with minikube
+  selector:
+    app: audit-event-search-ui
+  ports:
+    - port: 3000         # service port
+      targetPort: 3000   # container port
+      nodePort: 30082    # external NodePort (adjust if needed)
