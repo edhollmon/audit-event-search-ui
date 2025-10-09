@@ -1,58 +1,103 @@
 'use client'
 
+import { AuditEvent } from "@/common/AuditEvent"
 import { useState } from "react"
 
+type AuditEventFieldNames = keyof AuditEvent
+
 type FilterResult = {
-    field: string,
-    operator: string,
-    val: string
+  field: AuditEventFieldNames
+  operator: string
+  val: string
 }
 
-export default function DynamicFilter(){
-    const [filterValues, setFilterValues] = useState<FilterResult[]>([])
+type DynamicFilterProps = {
+  auditEvents: AuditEvent[]
+}
 
-    function handleSubmit(formData: FormData) {
-        const filterResult: FilterResult = {
-            field: formData.get("field")?.toString() ?? "",
-            operator: formData.get("operator")?.toString() ?? "",
-            val: formData.get("val")?.toString() ?? "",
+export default function DynamicFilter({ auditEvents }: DynamicFilterProps) {
+  const [filterValues, setFilterValues] = useState<FilterResult[]>([])
+
+  function handleSubmit(formData: FormData) {
+    const fieldValue = formData.get("field")?.toString() as AuditEventFieldNames
+    const operator = formData.get("operator")?.toString() ?? ""
+    const val = formData.get("val")?.toString() ?? ""
+
+    const filterResult: FilterResult = { field: fieldValue, operator, val }
+    setFilterValues(prev => [...prev, filterResult])
+  }
+
+  function handleFilter() {
+    let filtered = [...auditEvents]
+
+    for (const filter of filterValues) {
+      filtered = filtered.filter(event => {
+        const fieldValue = event[filter.field]
+        const targetVal = filter.val
+
+        switch (filter.operator) {
+          case "=":
+            return String(fieldValue) === targetVal
+          case "!=":
+            return String(fieldValue) !== targetVal
+          case "contains":
+            return String(fieldValue).includes(targetVal)
+          case "doesn't contain":
+            return !String(fieldValue).includes(targetVal)
+          default:
+            return true
         }
-        console.log("Submitting:", filterResult)
-        setFilterValues((prev: FilterResult[]) => [...prev, filterResult])
+      })
     }
 
-    return (
-        <>
-            {filterValues && (
-                <>
-                    <ul>
-                        {filterValues.map( (filter: FilterResult, i: number) => {
-                        return (
-                            <li key={i}>{filter.field} {filter.operator} {filter.val}</li>
-                        )
-                        })}
-                    </ul>
-                </>
-            )}
-            <form action={handleSubmit}>  
-                <select name="field">
-                    <option>UserId</option>
-                    <option>TenantId</option>
-                    <option>Type</option>
-                    <option>Action</option>
-                    <option>Permitted</option>
-                </select>
-                <select name="operator">
-                    <option>=</option>
-                    <option>!=</option>
-                    <option>contains</option>
-                    <option>doesn't contain</option>
-                </select>
-                <input type="text" name="val"/>
-                <button> GO </button>
-            </form>
-        </>
-        
-    )
+    console.log("Filtered Audit Events:", filtered)
+  }
 
+  return (
+    <>
+      {filterValues.length > 0 && (
+        <ul>
+          {filterValues.map((filter, i) => (
+            <li key={i}>
+              {filter.field} {filter.operator} {filter.val}{" "}
+              <button
+                type="button"
+                onClick={() =>
+                  setFilterValues(prev =>
+                    prev.filter(f => JSON.stringify(f) !== JSON.stringify(filter))
+                  )
+                }
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <button type="button" onClick={handleFilter}>
+        Search
+      </button>
+
+      <form action={handleSubmit}>
+        <select name="field">
+          <option value="userId">UserId</option>
+          <option value="tenantId">TenantId</option>
+          <option value="eventType">Type</option>
+          <option value="action">Action</option>
+          <option value="permitted">Permitted</option>
+        </select>
+
+        <select name="operator">
+          <option>=</option>
+          <option>!=</option>
+          <option>contains</option>
+          <option>doesn't contain</option>
+        </select>
+
+        <input type="text" name="val" />
+        <button type="submit">Add</button>
+      </form>
+    </>
+  )
 }
