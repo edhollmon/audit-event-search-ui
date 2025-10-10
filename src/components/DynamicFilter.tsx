@@ -1,56 +1,60 @@
-'use client'
+"use client";
 
-import { AuditEvent } from "@/common/AuditEvent"
-import { useState } from "react"
+import { fetchAuditEvents } from "@/clients/AuditEventClient";
+import { AuditEvent } from "@/common/AuditEvent";
+import useAuditEvent from "@/state/useAuditEvent";
+import { Dispatch, SetStateAction, useState } from "react";
 
-type AuditEventFieldNames = keyof AuditEvent
+type AuditEventFieldNames = keyof AuditEvent;
 
 type FilterResult = {
-  field: AuditEventFieldNames
-  operator: string
-  val: string
-}
+  field: AuditEventFieldNames;
+  operator: string;
+  val: string;
+};
 
 type DynamicFilterProps = {
-  auditEvents: AuditEvent[]
-}
+  auditEvents: AuditEvent[];
+  setAuditEvents: Dispatch<SetStateAction<AuditEvent[]>>;
+};
 
-export default function DynamicFilter({ auditEvents }: DynamicFilterProps) {
-  const [filterValues, setFilterValues] = useState<FilterResult[]>([])
+export default function DynamicFilter({
+  auditEvents,
+  setAuditEvents,
+}: DynamicFilterProps) {
+  const [filterValues, setFilterValues] = useState<FilterResult[]>([]);
 
   function handleSubmit(formData: FormData) {
-    const fieldValue = formData.get("field")?.toString() as AuditEventFieldNames
-    const operator = formData.get("operator")?.toString() ?? ""
-    const val = formData.get("val")?.toString() ?? ""
+    const field = formData.get("field")?.toString() as AuditEventFieldNames;
+    const operator = formData.get("operator")?.toString() ?? "";
+    const val = formData.get("val")?.toString() ?? "";
 
-    const filterResult: FilterResult = { field: fieldValue, operator, val }
-    setFilterValues(prev => [...prev, filterResult])
+    const filterResult: FilterResult = { field, operator, val };
+    setFilterValues((prev) => [...prev, filterResult]);
   }
 
-  function handleFilter() {
-    let filtered = [...auditEvents]
-
+  async function handleFilter() {
+    let filtered = await fetchAuditEvents();
     for (const filter of filterValues) {
-      filtered = filtered.filter(event => {
-        const fieldValue = event[filter.field]
-        const targetVal = filter.val
+      filtered = filtered.filter((event) => {
+        const fieldValue = event[filter.field];
+        const targetVal = filter.val;
 
         switch (filter.operator) {
           case "=":
-            return String(fieldValue) === targetVal
+            return String(fieldValue) === targetVal;
           case "!=":
-            return String(fieldValue) !== targetVal
+            return String(fieldValue) !== targetVal;
           case "contains":
-            return String(fieldValue).includes(targetVal)
+            return String(fieldValue).includes(targetVal);
           case "doesn't contain":
-            return !String(fieldValue).includes(targetVal)
+            return !String(fieldValue).includes(targetVal);
           default:
-            return true
+            return true;
         }
-      })
+      });
     }
-
-    console.log("Filtered Audit Events:", filtered)
+    setAuditEvents(filtered);
   }
 
   return (
@@ -63,8 +67,10 @@ export default function DynamicFilter({ auditEvents }: DynamicFilterProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setFilterValues(prev =>
-                    prev.filter(f => JSON.stringify(f) !== JSON.stringify(filter))
+                  setFilterValues((prev) =>
+                    prev.filter(
+                      (f) => JSON.stringify(f) !== JSON.stringify(filter)
+                    )
                   )
                 }
               >
@@ -99,5 +105,5 @@ export default function DynamicFilter({ auditEvents }: DynamicFilterProps) {
         <button type="submit">Add</button>
       </form>
     </>
-  )
+  );
 }
