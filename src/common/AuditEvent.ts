@@ -6,3 +6,11 @@ export type AuditEvent = {
     permitted: boolean,
     recievedTimestamp: Date,
 }
+
+export type AuditEventFieldNames = keyof AuditEvent;
+
+export type FilterResult = {
+  field: AuditEventFieldNames;
+  operator: string;
+  val: string;
+};

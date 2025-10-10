@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: audit-event-search-ui
-          image: ehollmon/audit-event-search-ui:1.0
+          image: ehollmon/audit-event-search-ui:1.1
           ports:
             - containerPort: 3000
           env:

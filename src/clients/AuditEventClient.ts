@@ -10,6 +10,7 @@ export async function fetchAuditEvents() : Promise<AuditEvent[]> {
     }
 
     const responseJSON =  await response.json();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return responseJSON.map((auditEvent: any) => {
     return {
        userId: auditEvent?._source?.userId,

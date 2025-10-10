@@ -1,10 +1,11 @@
 import { AuditEvent } from "@/common/AuditEvent";
+import AuditEventContext from "@/state/AuditEventContext";
+import { useContext } from "react";
 
-type AuditEventListProps = {
-    auditEvents: AuditEvent[]
-}
+type AuditEventListProps = {}
 
-export default function AuditEventList({auditEvents}: AuditEventListProps) {
+export default function AuditEventList({}: AuditEventListProps) {
+    const {auditEvents} = useContext(AuditEventContext)
 
     return (
         <>
@@ -22,7 +23,6 @@ export default function AuditEventList({auditEvents}: AuditEventListProps) {
                     </thead>
                     <tbody>
                         {
-                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             auditEvents.map((event: AuditEvent, index) => (
                                 <tr key={index}>
                                     <td>{event.userId}</td>

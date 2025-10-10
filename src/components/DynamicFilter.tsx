@@ -1,27 +1,13 @@
 "use client";
 
-import { fetchAuditEvents } from "@/clients/AuditEventClient";
-import { AuditEvent } from "@/common/AuditEvent";
-import useAuditEvent from "@/state/useAuditEvent";
-import { Dispatch, SetStateAction, useState } from "react";
-
-type AuditEventFieldNames = keyof AuditEvent;
-
-type FilterResult = {
-  field: AuditEventFieldNames;
-  operator: string;
-  val: string;
-};
+import { AuditEventFieldNames, FilterResult } from "@/common/AuditEvent";
+import { useContext, useState } from "react";
 
 type DynamicFilterProps = {
-  auditEvents: AuditEvent[];
-  setAuditEvents: Dispatch<SetStateAction<AuditEvent[]>>;
+    onFilter: (filters: FilterResult[]) => Promise<void>
 };
 
-export default function DynamicFilter({
-  auditEvents,
-  setAuditEvents,
-}: DynamicFilterProps) {
+export default function DynamicFilter({onFilter}: DynamicFilterProps) {
   const [filterValues, setFilterValues] = useState<FilterResult[]>([]);
 
   function handleSubmit(formData: FormData) {
@@ -34,27 +20,7 @@ export default function DynamicFilter({
   }
 
   async function handleFilter() {
-    let filtered = await fetchAuditEvents();
-    for (const filter of filterValues) {
-      filtered = filtered.filter((event) => {
-        const fieldValue = event[filter.field];
-        const targetVal = filter.val;
-
-        switch (filter.operator) {
-          case "=":
-            return String(fieldValue) === targetVal;
-          case "!=":
-            return String(fieldValue) !== targetVal;
-          case "contains":
-            return String(fieldValue).includes(targetVal);
-          case "doesn't contain":
-            return !String(fieldValue).includes(targetVal);
-          default:
-            return true;
-        }
-      });
-    }
-    setAuditEvents(filtered);
+    onFilter(filterValues)
   }
 
   return (
@@ -98,9 +64,8 @@ export default function DynamicFilter({
           <option>=</option>
           <option>!=</option>
           <option>contains</option>
-          <option>doesn't contain</option>
+          <option>does not contain</option>
         </select>
-
         <input type="text" name="val" />
         <button type="submit">Add</button>
       </form>
