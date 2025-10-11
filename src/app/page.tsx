@@ -1,3 +1,4 @@
+import { FilterProvder } from "@/providers/FilterProvider";
 import styles from "./page.module.css";
 import AuditEventRootComponent from "@/components/AuditEventRootComponent";
 export const dynamic = "force-dynamic";  // disables prerendering
@@ -8,7 +9,10 @@ export default async function Home() {
       <main className={styles.main}>
         <h2>Event Logs</h2>
         <div className={styles.ctas}>
-           <AuditEventRootComponent />
+           <FilterProvder>
+              <AuditEventRootComponent />
+           </FilterProvder>
+           
         </div>
       </main>
     </div>

@@ -1,74 +1,62 @@
-"use client";
+'use client'
 
-import { AuditEventFieldNames, FilterResult } from "@/common/AuditEvent";
-import { useContext, useState } from "react";
+import { AuditEvent, Filter } from '@/common/AuditEvent'
+import { useFilters } from '@/providers/FilterProvider'
+import { useState } from 'react'
 
-type DynamicFilterProps = {
-    onFilter: (filters: FilterResult[]) => Promise<void>
-};
+export default function DynamicFilter() {
+  const { filters, setFilters } = useFilters()
+  const [temp, setTemp] = useState<Filter>({ field: 'userId', operator: '=', val: '' })
 
-export default function DynamicFilter({onFilter}: DynamicFilterProps) {
-  const [filterValues, setFilterValues] = useState<FilterResult[]>([]);
-
-  function handleSubmit(formData: FormData) {
-    const field = formData.get("field")?.toString() as AuditEventFieldNames;
-    const operator = formData.get("operator")?.toString() ?? "";
-    const val = formData.get("val")?.toString() ?? "";
-
-    const filterResult: FilterResult = { field, operator, val };
-    setFilterValues((prev) => [...prev, filterResult]);
+  function handleAdd() {
+    if (!temp.field) return
+    setFilters([...filters, temp])
+    setTemp({ field: 'userId', operator: '=', val: '' })
   }
 
-  async function handleFilter() {
-    onFilter(filterValues)
+  function handleRemove(filter: Filter) {
+    setFilters(filters.filter(f => JSON.stringify(f) !== JSON.stringify(filter)))
   }
 
   return (
-    <>
-      {filterValues.length > 0 && (
-        <ul>
-          {filterValues.map((filter, i) => (
-            <li key={i}>
-              {filter.field} {filter.operator} {filter.val}{" "}
-              <button
-                type="button"
-                onClick={() =>
-                  setFilterValues((prev) =>
-                    prev.filter(
-                      (f) => JSON.stringify(f) !== JSON.stringify(filter)
-                    )
-                  )
-                }
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div>
+      <ul>
+        {filters.map((f, i) => (
+          <li key={i}>
+            {f.field} {f.operator} {f.val}{' '}
+            <button onClick={() => handleRemove(f)}>Remove</button>
+          </li>
+        ))}
+      </ul>
 
-      <button type="button" onClick={handleFilter}>
-        Search
-      </button>
+      <select
+        value={temp.field}
+        onChange={e => setTemp({ ...temp, field: e.target.value as keyof AuditEvent })}
+      >
+        <option value="">Field</option>
+        <option value="userId">UserId</option>
+        <option value="tenantId">TenantId</option>
+        <option value="eventType">Type</option>
+        <option value="action">Action</option>
+        <option value="permitted">Permitted</option>
+      </select>
 
-      <form action={handleSubmit}>
-        <select name="field">
-          <option value="userId">UserId</option>
-          <option value="tenantId">TenantId</option>
-          <option value="eventType">Type</option>
-          <option value="action">Action</option>
-          <option value="permitted">Permitted</option>
-        </select>
+      <select
+        value={temp.operator}
+        onChange={e => setTemp({ ...temp, operator: e.target.value })}
+      >
+        <option value="=">=</option>
+        <option value="!=">!=</option>
+        <option value="contains">contains</option>
+        <option value="not-contains">does not contain</option>
+      </select>
 
-        <select name="operator">
-          <option>=</option>
-          <option>!=</option>
-          <option>contains</option>
-          <option>does not contain</option>
-        </select>
-        <input type="text" name="val" />
-        <button type="submit">Add</button>
-      </form>
-    </>
-  );
+      <input
+        value={temp.val}
+        onChange={e => setTemp({ ...temp, val: e.target.value })}
+      />
+
+      <button onClick={handleAdd}>Add</button>
+    </div>
+  )
 }

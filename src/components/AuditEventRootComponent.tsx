@@ -1,28 +1,27 @@
 'use client'
 
-import useAuditEvent from "@/state/useAuditEvent"
 import DynamicFilter from "@/components/DynamicFilter";
 import AuditEventList from "@/components/AuditEventList";
-import AuditEventContext, { AuditEventCtx } from "@/state/AuditEventContext";
+import { useAuditEvents } from "@/hooks/useAuditEvents";
+import { useFilters } from "@/providers/FilterProvider";
 
 export default function AuditEventRootComponent(){
-    const {auditEvents, setAuditEvents, getAuditEvents, filterAuditEvents} = useAuditEvent();
+    const { filters } = useFilters()
+    const { data: auditEvents = [], isFetching, error } = useAuditEvents(filters)
 
-    const ctx : AuditEventCtx = {
-        auditEvents,
-        getAuditEvents,
-        setAuditEvents
-    }
+    if (error) return <p>Error loading events</p>
+    if (isFetching && !auditEvents.length) return <p>Loading...</p>
+
+
+
     return (
         <>
-            <AuditEventContext value={ctx}>
-                {auditEvents && (
+           {auditEvents && (
                 <>
-                    <DynamicFilter onFilter={filterAuditEvents}  />
-                    <AuditEventList />
+                    <DynamicFilter   />
+                    <AuditEventList auditEvents={auditEvents}/>
                 </>
             )}
-            </AuditEventContext>
         </>
     )
 }

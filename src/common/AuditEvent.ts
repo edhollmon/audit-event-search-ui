@@ -9,7 +9,7 @@ export type AuditEvent = {
 
 export type AuditEventFieldNames = keyof AuditEvent;
 
-export type FilterResult = {
+export type Filter = {
   field: AuditEventFieldNames;
   operator: string;
   val: string;
